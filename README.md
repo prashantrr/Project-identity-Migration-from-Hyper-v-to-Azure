@@ -5,10 +5,15 @@ Ensure both Windows Defender Firewall on the Hyper-V host/guests and your Azure 
 
 
 • DNS: TCP/UDP 53
+
 • Kerberos & Password Change: TCP/UDP 88, 464
+
 • LDAP / Global Catalog: TCP/UDP 389, TCP 636, 3268, 3269
+
 • RPC & Dynamic Replication Ports: TCP 135 and Dynamic RPC 49152–65535
+
 • SMB / SYSVOL (DFSR): TCP 445
+
 • ICMP (Ping): Allow Echo Request so you can quickly verify routing with Test-NetConnection.
 
 • Point Hub VNet DNS to DC1 First. Before joining DC2 to the domain, 

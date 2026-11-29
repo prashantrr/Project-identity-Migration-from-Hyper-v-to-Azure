@@ -1,1 +1,9 @@
+resource "azurerm_resource_group" "RG-Hub" {
+  name     = "RG1-Hub-Vnet"
+  location = "East-US"
 
+  tags = {
+    environment = "dev"
+    managed_by  = "terraform"
+  }
+}

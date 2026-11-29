@@ -12,3 +12,5 @@ Step 4Spin up New VM DC2 in Azure Hub vnet and Join to corp.local domain and pro
 
 (Note- For Implementing till Step 3 Please Implemet Hyperv-nested-vnet-peering project first. from Step 4 onwards please refer 
 terraform code in this project.
+
+Spin up one additinal nested VM in Hyper-V as Entra-Sync-01 and install and configure Microsoft Entra Connect Sync in it.

@@ -14,3 +14,4 @@ Step 4Spin up New VM DC2 in Azure Hub vnet and Join to corp.local domain and pro
 terraform code in this project.
 
 Spin up one additinal nested VM in Hyper-V as Entra-Sync-01 and install and configure Microsoft Entra Connect Sync in it.
+Please refer Entra-Sync Additional Info file for downloading same.

@@ -8,14 +8,18 @@ DNS: TCP/UDP 53 • Kerberos & Password Change: TCP/UDP 88, 464 • LDAP / Globa
 • RPC & Dynamic Replication Ports: TCP 135 and Dynamic RPC 49152–65535  • SMB / SYSVOL (DFSR): TCP 445
 • ICMP (Ping): Allow Echo Request so you can quickly verify routing with Test-NetConnection.
 
-Point Hub VNet DNS to DC1 First.
+Step 4 Point Hub VNet DNS to DC1 First.
 Before joining DC2 to the domain, update your Hub VNet's custom DNS server setting in Azure to 192.168.100.10 (DC1),
 then restart DC2's NIC or run ipconfig /registerdns.
 
-Step 4Spin up New VM DC2 in Azure Hub vnet and Join to corp.local domain and promote it to Additional DC
+Step 5Spin up New VM DC2 in Azure Hub vnet and Join to corp.local domain and promote it to Additional DC
 
 (Note- For Implementing till Step 3 Please Implemet Hyperv-nested-vnet-peering project first. from Step 4 onwards please refer 
 terraform code in this project.
 
 Spin up one additinal nested VM in Hyper-V as Entra-Sync-01 and install and configure Microsoft Entra Connect Sync in it.
 Please refer Entra-Sync Additional Info file for downloading same.
+
+create 2 sites in AD On-Prem and Hub-vnet and assign respective subnet and DC to that site
+
+check DC replication with repadmin /replsunm and repadmin /showrepl

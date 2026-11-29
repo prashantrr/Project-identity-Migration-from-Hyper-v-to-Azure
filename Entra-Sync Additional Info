@@ -1,1 +1,13 @@
+• Choose Between Two Sync Engines:
+	• Microsoft Entra Connect Sync (Traditional): Installed on a Windows Server VM (ENTRA-SYNC-01). Supports full custom sync rules, password hash sync, and Staging Mode for clean swing migrations.
+	• Microsoft Entra Cloud Sync (Lightweight Agent): Uses tiny provisioning agents installed on two domain-joined servers. You can run one agent in Hyper-V and a second agent in Azure simultaneously with automatic failover—no swing migration required.
 
+
+Where to Download Microsoft Entra Connect Sync
+Sign in to the Microsoft Entra Admin Center using an account with the Hybrid Identity Administrator (or Global Administrator) role.
+In the left menu, go to Entra ID > Entra Connect > Connect Sync
+Click Manage > Download connect sync agent, accept the terms, and download the AzureADConnect.msi installer.
+
+
+If you decide to use Cloud Sync instead, download its lightweight AADConnectProvisioningAgentSetup.exe installer
+from Entra ID > Entra Connect > Cloud sync > Agents > Download on-premises agent

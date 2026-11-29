@@ -1,1 +1,14 @@
+Step 1Create Hyper-V Nested VM 2025 Server DC1 and promote to Domain Controller for corp.local
 
+Step 2 On-prem Hyper-V and nested VM connectivity to Azure Hub vnet
+
+Step3 Allow Communication from On-pren vnet to Azure Hub vnet for for DC Replication. Below are port details.
+
+DNS: TCP/UDP 53 • Kerberos & Password Change: TCP/UDP 88, 464 • LDAP / Global Catalog: TCP/UDP 389, TCP 636, 3268, 3269
+• RPC & Dynamic Replication Ports: TCP 135 and Dynamic RPC 49152–65535  • SMB / SYSVOL (DFSR): TCP 445
+• ICMP (Ping): Allow Echo Request so you can quickly verify routing with Test-NetConnection.
+
+Step 4Spin up New VM DC2 in Azure Hub vnet and Join to corp.local domain and promote it to Additional DC
+
+(Note- For Implementing till Step 3 Please Implemet Hyperv-nested-vnet-peering project first. from Step 4 onwards please refer 
+terraform code in this project.

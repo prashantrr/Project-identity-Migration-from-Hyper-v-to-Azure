@@ -2,6 +2,8 @@ This is Project for migrating Domain Controller hosted in Hyper-V to Azure. Firs
 Then Promote VM there to Domain Controller for corp.local. 
 Create vnet peering of Nested VM in Azure Hyper-VM with Azure Hub vnet and allow below Communication required for DC replication.
 Ensure both Windows Defender Firewall on the Hyper-V host/guests and your Azure Network Security Groups (NSGs) allow traffic between 192.168.100.0/24 and your Hub subnet (10.1.0.0/24) for core AD ports:
+
+
 • DNS: TCP/UDP 53
 • Kerberos & Password Change: TCP/UDP 88, 464
 • LDAP / Global Catalog: TCP/UDP 389, TCP 636, 3268, 3269

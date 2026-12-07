@@ -1,26 +1,129 @@
-resource "azurerm_resource_group" "example" {
-  name     = "example-resources"
-  location = "West Europe"
+variable "resource_group_name" {
+  type        = string
+  description = "Resource group where the NSG will be created"
+  default     = "RG-Hub"
 }
 
-resource "azurerm_network_security_group" "example" {
-  name                = "acceptanceTestSecurityGroup1"
-  location            = azurerm_resource_group.example.location
-  resource_group_name = azurerm_resource_group.example.name
+variable "location" {
+  type        = string
+  description = "Azure region (must match both NICs)"
+  default     = "eastus"
+}
 
-  security_rule {
-    name                       = "test123"
-    priority                   = 100
-    direction                  = "Inbound"
-    access                     = "Allow"
-    protocol                   = "Tcp"
-    source_port_range          = "*"
-    destination_port_range     = "*"
-    source_address_prefix      = "*"
-    destination_address_prefix = "*"
+# 1. Data source for the NIC located in the OTHER Terraform folder/state
+data "azurerm_network_interface" "NIC-HV01" {
+  name                = "NIC1"
+  resource_group_name = "rg-onprem-hyperv"
+}
+
+locals {
+  # Dynamically pull private IPs from both NICs
+  dc_ip_ranges = [
+    "${azurerm_network_interface.NIC-DC2.private_ip_address}/32",
+    "${data.azurerm_network_interface.NIC-HV01.private_ip_address}/32"
+  ]
+
+  ad_replication_rules = {
+    "Allow-DNS-TCP-UDP" = {
+      priority = 100
+      protocol = "*"
+      port     = "53"
+    }
+    "Allow-Kerberos-TCP-UDP" = {
+      priority = 110
+      protocol = "*"
+      port     = "88"
+    }
+    "Allow-RPC-Endpoint-Mapper" = {
+      priority = 120
+      protocol = "Tcp"
+      port     = "135"
+    }
+    "Allow-LDAP-TCP-UDP" = {
+      priority = 130
+      protocol = "*"
+      port     = "389"
+    }
+    "Allow-SMB-TCP-UDP" = {
+      priority = 140
+      protocol = "*"
+      port     = "445"
+    }
+    "Allow-Kerberos-Password-Change" = {
+      priority = 150
+      protocol = "*"
+      port     = "464"
+    }
+    "Allow-LDAPS-TCP" = {
+      priority = 160
+      protocol = "Tcp"
+      port     = "636"
+    }
+    "Allow-Global-Catalog-TCP" = {
+      priority = 170
+      protocol = "Tcp"
+      port     = "3268"
+    }
+    "Allow-Global-Catalog-SSL-TCP" = {
+      priority = 180
+      protocol = "Tcp"
+      port     = "3269"
+    }
+    "Allow-AD-Dynamic-RPC-Ports" = {
+      priority = 190
+      protocol = "Tcp"
+      port     = "49152-65535"
+    }
+  }
+}
+
+resource "azurerm_network_security_group" "ad_dc_nsg" {
+  name                = "nsg-ad-domain-controllers"
+  location            = var.location
+  resource_group_name = var.resource_group_name
+}
+
+# Inbound Rules for Replication
+resource "azurerm_network_security_rule" "ad_inbound" {
+  for_each = local.ad_replication_rules
+
+  name                         = "In-${each.key}"
+  priority                     = each.value.priority
+  direction                    = "Inbound"
+  access                       = "Allow"
+  protocol                     = each.value.protocol
+  source_port_range            = "*"
+  destination_port_range       = each.value.port
+  source_address_prefixes      = local.dc_ip_ranges
+  destination_address_prefixes = local.dc_ip_ranges
+  resource_group_name          = var.resource_group_name
+  network_security_group_name  = azurerm_network_security_group.ad_dc_nsg.name
+}
+
+# Outbound Rules for Replication
+resource "azurerm_network_security_rule" "ad_outbound" {
+  for_each = local.ad_replication_rules
+
+  name                         = "Out-${each.key}"
+  priority                     = each.value.priority
+  direction                    = "Outbound"
+  access                       = "Allow"
+  protocol                     = each.value.protocol
+  source_port_range            = "*"
+  destination_port_range       = each.value.port
+  source_address_prefixes      = local.dc_ip_ranges
+  destination_address_prefixes = local.dc_ip_ranges
+  resource_group_name          = var.resource_group_name
+  network_security_group_name  = azurerm_network_security_group.ad_dc_nsg.name
+}
+
+# 2. Associate the NSG with both NICs
+resource "azurerm_network_interface_security_group_association" "dc_nic_assoc" {
+  for_each = {
+    dc1 = azurerm_network_interface.NIC-DC2.id
+    dc2 = data.azurerm_network_interface.NIC-HV01.id
   }
 
-  tags = {
-    environment = "Production"
-  }
+  network_interface_id      = each.value
+  network_security_group_id = azurerm_network_security_group.ad_dc_nsg.id
 }
